@@ -36,60 +36,53 @@ impl imp::KpWindow {
             self,
             move |_| {
                 let text_view = imp.text_view.get();
-                let bottom_stack_empty = imp.bottom_stack_empty.get();
-                let just_start_typing = imp.just_start_typing.get();
                 let focus_button = imp.focus_button.get();
                 let bottom_stack = imp.bottom_stack.get();
 
-                match (imp.text_view_focused(), imp.is_running()) {
-                    (true, true) => {
-                        bottom_stack.set_visible_child(&bottom_stack_empty);
-                        text_view.remove_css_class("unfocused");
-                    }
-                    (true, false) => {
-                        bottom_stack.set_visible_child(&just_start_typing);
-                        text_view.remove_css_class("unfocused");
-                    }
-                    (false, _) => {
-                        let timeout = glib::timeout_add_local_once(
-                            Duration::from_millis(UNFOCUSED_TIMEOUT_MILLIS),
-                            glib::clone!(
-                                #[weak]
-                                bottom_stack,
-                                #[weak]
-                                focus_button,
-                                #[weak]
-                                imp,
-                                move || {
-                                    if !imp.text_view_focused()
-                                        && imp.obj().visible_dialog().is_none()
-                                        && imp.main_stack.visible_child_name().unwrap() == "test"
-                                    {
-                                        bottom_stack.set_visible_child(&focus_button);
-                                        text_view.add_css_class("unfocused");
-                                    }
+                if imp.text_view_focused()
+                {
+                    imp.update_bottom_stack();
+                    text_view.remove_css_class("unfocused");
+                }
+                else {
+                let timeout = glib::timeout_add_local_once(
+                        Duration::from_millis(UNFOCUSED_TIMEOUT_MILLIS),
+                        glib::clone!(
+                            #[weak]
+                            bottom_stack,
+                            #[weak]
+                            focus_button,
+                            #[weak]
+                            imp,
+                            move || {
+                                if !imp.text_view_focused()
+                                    && imp.obj().visible_dialog().is_none()
+                                    && imp.main_stack.visible_child_name().unwrap() == "test"
+                                {
+                                    bottom_stack.set_visible_child(&focus_button);
+                                    text_view.add_css_class("unfocused");
                                 }
-                            ),
-                        );
+                            }
+                        ),
+                    );
 
-                        let Some(previous_event) = imp.last_unfocus_event.replace(Some(timeout))
-                        else {
-                            return;
-                        };
+                    let Some(previous_event) = imp.last_unfocus_event.replace(Some(timeout))
+                    else {
+                        return;
+                    };
 
-                        let Some(previous_timestamp) =
-                            imp.last_unfocus_timestamp.replace(Some(Instant::now()))
-                        else {
-                            return;
-                        };
+                    let Some(previous_timestamp) =
+                        imp.last_unfocus_timestamp.replace(Some(Instant::now()))
+                    else {
+                        return;
+                    };
 
-                        if (Instant::now() - previous_timestamp).as_millis()
-                            < UNFOCUSED_TIMEOUT_MILLIS.into()
-                        {
-                            previous_event.remove();
-                        }
+                    if (Instant::now() - previous_timestamp).as_millis()
+                        < UNFOCUSED_TIMEOUT_MILLIS.into()
+                    {
+                        previous_event.remove();
                     }
-                };
+                }
             }
         ));
     }

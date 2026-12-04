@@ -75,6 +75,8 @@ mod imp {
         pub results_continue_button: TemplateChild<gtk::Button>,
         #[template_child]
         pub frustration_continue_button: TemplateChild<gtk::Button>,
+        #[template_child]
+        pub capslock_button: TemplateChild<gtk::Label>,
 
         pub settings: OnceCell<gio::Settings>,
 
@@ -278,3 +280,4 @@ impl KpWindow {
             .unwrap()
     }
 }
+

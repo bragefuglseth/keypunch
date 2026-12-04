@@ -257,8 +257,7 @@ impl imp::KpWindow {
         self.text_view.set_accepts_input(true);
         self.main_stack.set_visible_child_name("test");
         self.status_stack.set_visible_child_name("ready");
-        self.bottom_stack
-            .set_visible_child(&self.just_start_typing.get());
+        self.update_bottom_stack();
         self.menu_button.set_visible(true);
         self.stop_button.set_visible(false);
         self.text_view.reset();
@@ -267,6 +266,20 @@ impl imp::KpWindow {
         self.refresh_original_text();
         self.update_time();
 
+        let keyboard = self.obj()
+            .display()
+            .default_seat()
+            .expect("display always has a default seat")
+            .keyboard()
+            .expect("default seat has device");
+
+        keyboard.connect_caps_lock_state_notify(glib::clone!(
+            #[weak(rename_to = imp)]
+            self,
+            move |_| {
+                imp.update_bottom_stack();
+            }
+        ));
         self.obj()
             .action_set_enabled("win.text-language-dialog", true);
         self.obj().action_set_enabled("win.cancel-test", false);
@@ -294,8 +307,7 @@ impl imp::KpWindow {
         self.main_stack.set_visible_child_name("test");
         self.status_stack.set_visible_child_name("running");
         self.hide_cursor();
-        self.bottom_stack
-            .set_visible_child(&self.bottom_stack_empty.get());
+        self.update_bottom_stack();
 
         // Ugly hack to stop the stop button from "flashing" when starting a test:
         // Make it visible with 0 opacity, and set the opacity to 1 after the 200ms
@@ -400,6 +412,35 @@ impl imp::KpWindow {
         self.show_cursor.set(false);
         self.cursor_hidden_timestamp.set(device.timestamp());
         self.obj().set_cursor_from_name(Some("none"));
+    }
+
+    pub(super) fn update_bottom_stack(&self) {
+        println!("entered the func");
+        let keyboard = self.obj()
+            .display()
+            .default_seat()
+            .expect("display always has a default seat")
+            .keyboard()
+            .expect("default seat has device");
+
+        if !self.text_view_focused()
+        {
+            println!("not focused");
+            return;
+        }
+        if keyboard.is_caps_locked()
+        {
+            self.bottom_stack.set_visible_child(&self.capslock_button.get());
+            println!("caps");
+        }
+        else if self.is_running()
+        {
+            println!("no caps running");
+            self.bottom_stack.set_visible_child(&self.bottom_stack_empty.get());
+        }
+        else {
+            self.bottom_stack.set_visible_child(&self.just_start_typing.get());
+        }
     }
 
     pub(super) fn show_cursor(&self) {
