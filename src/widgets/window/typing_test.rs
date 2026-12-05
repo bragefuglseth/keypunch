@@ -415,7 +415,6 @@ impl imp::KpWindow {
     }
 
     pub(super) fn update_bottom_stack(&self) {
-        println!("entered the func");
         let keyboard = self.obj()
             .display()
             .default_seat()
@@ -425,17 +424,14 @@ impl imp::KpWindow {
 
         if !self.text_view_focused()
         {
-            println!("not focused");
             return;
         }
         if keyboard.is_caps_locked()
         {
             self.bottom_stack.set_visible_child(&self.capslock_button.get());
-            println!("caps");
         }
         else if self.is_running()
         {
-            println!("no caps running");
             self.bottom_stack.set_visible_child(&self.bottom_stack_empty.get());
         }
         else {
