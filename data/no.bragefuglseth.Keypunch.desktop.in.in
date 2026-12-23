@@ -8,3 +8,4 @@ Type=Application
 Categories=Education;
 Keywords=typing;trainer;touch typing;keyboard;speed;wpm;words per minute;accuracy;test;
 StartupNotify=true
+DBusActivatable=true
