@@ -16,7 +16,7 @@ base_id = '@0@.@1@.@2@'.format(tld, domain, app_name)
 base_path = '/@0@/@1@/@2@/'.format(tld, domain, app_name)
 
 app_id = base_id
-if get_option('buildtype') != 'release'
+if get_option('debug')
   app_id += '.Devel'
 endif
 
